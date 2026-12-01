@@ -1,24 +1,72 @@
 import SwiftUI
 
 internal struct ReferenceWorkspaceView: View {
-  // MARK: - Dependencies
-  internal let session: ReferenceSession
+  // MARK: - State Properties
+  @State private var model: WorkspaceModel
+  @State private var isCropPresented = false
+
+  // MARK: - Environment
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  // MARK: - Initializer
+  internal init(session: ReferenceSession) {
+    _model = State(initialValue: WorkspaceModel(session: session))
+  }
 
   // MARK: - Body
   internal var body: some View {
-    ScrollView {
-      VStack(spacing: 16) {
-        Text(session.paper.label).font(.headline)
-        if let crop = session.crop {
-          ReferenceImageView(image: session.image, crop: crop)
-            .aspectRatio(session.paper.aspectRatio, contentMode: .fit)
+    GeometryReader { geometry in
+      if geometry.size.width >= 760 && !dynamicTypeSize.isAccessibilitySize {
+        HStack(spacing: 0) {
+          canvas
+          Divider()
+          ScrollView {
+            MeasurementControlsView(model: model)
+          }
+          .frame(width: 340)
+        }
+      } else {
+        ScrollView {
+          VStack(spacing: 0) {
+            canvas.frame(height: max(220, geometry.size.height * 0.53))
+            MeasurementControlsView(model: model)
+          }
         }
       }
-      .padding()
-      .frame(maxWidth: 680)
-      .frame(maxWidth: .infinity)
     }
-    .navigationTitle("Reference")
+    .navigationTitle("Measure")
     .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      ToolbarItem(placement: .primaryAction) {
+        Button("Crop", systemImage: "crop") { isCropPresented = true }
+      }
+    }
+    .sheet(isPresented: $isCropPresented) {
+      ReferenceCropView(
+        image: model.session.image, paper: model.session.paper,
+        adjustment: model.session.adjustment
+      ) { model.applyCrop($0) }
+    }
+  }
+
+  // MARK: - Subviews
+  @ViewBuilder private var canvas: some View {
+    VStack(spacing: 0) {
+      HStack {
+        Text(model.session.paper.label).font(.subheadline).monospacedDigit()
+        Spacer()
+        Button("Fit", systemImage: "arrow.down.right.and.arrow.up.left") {
+          model.fitToScreen()
+        }
+        .accessibilityLabel("Fit paper to screen")
+      }
+      .padding(.horizontal)
+      .padding(.vertical, 8)
+      MeasurementCanvas(model: model)
+      Text("Pinch to zoom · Drag to pan · Tap to place")
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .padding(8)
+    }
   }
 }

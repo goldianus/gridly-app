@@ -1,5 +1,8 @@
 import Foundation
+import ImageIO
 import Testing
+import UIKit
+import UniformTypeIdentifiers
 
 @testable import Gridly
 
@@ -66,5 +69,80 @@ internal struct GridlyTests {
     ))
     #expect(crop.x == 0)
     #expect(crop.height == 1)
+  }
+
+  @Test @MainActor internal func paperSetupValidatesCustomSizeAndRotation() {
+    let model = PaperSetupModel(loader: SystemPhotoLoader())
+    model.preset = .custom
+    model.customWidth = "148,5"
+    model.customHeight = "210"
+    #expect(model.paper?.width == 148.5)
+    model.isLandscape = true
+    #expect(model.paper?.height == 148.5)
+    model.customHeight = "nan"
+    #expect(model.paper == nil)
+    model.customHeight = ""
+    #expect(model.paper == nil)
+  }
+
+  @Test @MainActor internal func measurementLifecycleAndCropReset() throws {
+    let model = WorkspaceModel(session: ReferenceSession(
+      image: UIImage(), paper: .a4, adjustment: CropAdjustment()
+    ))
+    model.placePoint(PaperPoint(x: 0, y: 0))
+    #expect(model.selectedEndpoint == .end)
+    #expect(model.measurement == nil)
+    model.placePoint(PaperPoint(x: 1, y: 0))
+    #expect(model.measurement?.distanceMillimetres == 210)
+    model.selectedEndpoint = .start
+    model.nudge(horizontal: 0.1, vertical: 0)
+    let distance = try #require(model.measurement?.distanceMillimetres)
+    #expect(abs(distance - 209.9) < 0.000001)
+    let original = model.measurement
+    model.fitToScreen()
+    model.grid = .eight
+    model.opacity = 0.5
+    #expect(model.measurement == original)
+    model.applyCrop(CropAdjustment(zoom: 2))
+    #expect(model.measurement == nil)
+    #expect(model.start == nil && model.end == nil)
+    #expect(model.selectedEndpoint == .start)
+  }
+
+  @Test @MainActor internal func pointNudgingClampsAtPaperEdges() {
+    let model = WorkspaceModel(session: ReferenceSession(
+      image: UIImage(), paper: .a4, adjustment: CropAdjustment()
+    ))
+    model.selectedEndpoint = .end
+    model.placePoint(PaperPoint(x: 1, y: 1))
+    model.selectedEndpoint = .end
+    model.nudge(horizontal: 1, vertical: 1)
+    #expect(model.end == PaperPoint(x: 1, y: 1))
+    model.clearMeasurement()
+    #expect(model.start == nil && model.end == nil)
+  }
+
+  @Test internal func corruptPhotoFailsWithRecoverableError() async {
+    await #expect(throws: PhotoImportError.self) {
+      try await PhotoDecoder().decode(Data("not an image".utf8))
+    }
+  }
+
+  @Test @MainActor internal func imageDecoderAppliesEXIFOrientation() async throws {
+    let renderer = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 20))
+    let image = renderer.image { context in
+      UIColor.red.setFill()
+      context.fill(CGRect(x: 0, y: 0, width: 40, height: 20))
+    }
+    let data = NSMutableData()
+    let destination = try #require(CGImageDestinationCreateWithData(
+      data, UTType.jpeg.identifier as CFString, 1, nil
+    ))
+    let cgImage = try #require(image.cgImage)
+    CGImageDestinationAddImage(destination, cgImage, [kCGImagePropertyOrientation: 6] as CFDictionary)
+    #expect(CGImageDestinationFinalize(destination))
+    let decoded = try await PhotoDecoder().decode(data as Data)
+    #expect(decoded.height == cgImage.width)
+    #expect(decoded.width == cgImage.height)
   }
 }

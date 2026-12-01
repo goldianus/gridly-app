@@ -1,10 +1,12 @@
 import SwiftUI
 
 @main
-struct GridlyApp: App {
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
-        }
+internal struct GridlyApp: App {
+  // MARK: - Body
+  internal var body: some Scene {
+    WindowGroup {
+      ContentView()
+        .tint(.blue)
     }
+  }
 }
