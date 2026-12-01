@@ -38,6 +38,19 @@ targets:
         SWIFT_VERSION: "6.0"
         GENERATE_INFOPLIST_FILE: YES
 
+  GridlyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: GridlyUITests
+    dependencies:
+      - target: Gridly
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.goldianus.gridly.uitests
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   Gridly:
     build:
@@ -50,3 +63,12 @@ schemes:
       config: Debug
       targets:
         - GridlyTests
+  Gridly-UI:
+    build:
+      targets:
+        Gridly: all
+        GridlyUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - GridlyUITests

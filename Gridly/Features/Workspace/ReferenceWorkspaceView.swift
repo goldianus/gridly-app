@@ -55,8 +55,12 @@ internal struct ReferenceWorkspaceView: View {
       HStack {
         Text(model.session.paper.label).font(.subheadline).monospacedDigit()
         Spacer()
-        Button("Fit", systemImage: "arrow.down.right.and.arrow.up.left") {
+        Button {
           model.fitToScreen()
+        } label: {
+          Label("Fit", systemImage: "arrow.down.right.and.arrow.up.left")
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel("Fit paper to screen")
       }

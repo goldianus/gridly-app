@@ -72,9 +72,15 @@ internal struct ReferenceCropView: View {
         .foregroundStyle(.secondary)
       slider("Zoom", value: $adjustment.zoom, range: 1...4)
       slider("Horizontal position", value: $adjustment.horizontalPosition, range: 0...1)
+        .disabled((adjustment.crop(image: image, paper: paper)?.width ?? 1) >= 1)
       slider("Vertical position", value: $adjustment.verticalPosition, range: 0...1)
-      Button("Reset crop", systemImage: "arrow.counterclockwise") {
+        .disabled((adjustment.crop(image: image, paper: paper)?.height ?? 1) >= 1)
+      Button {
         adjustment = CropAdjustment()
+      } label: {
+        Label("Reset crop", systemImage: "arrow.counterclockwise")
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
       }
     }
   }

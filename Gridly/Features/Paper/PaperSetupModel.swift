@@ -17,6 +17,7 @@ internal final class PaperSetupModel {
   internal var customHeight = "297"
   internal private(set) var importState: ImportState = .idle
   private let loader: any PhotoLoading
+  private var importRevision = 0
 
   internal init(loader: any PhotoLoading) {
     self.loader = loader
@@ -43,20 +44,28 @@ internal final class PaperSetupModel {
   }
 
   internal func importPhoto(_ item: PhotosPickerItem) async {
+    importRevision += 1
+    let revision = importRevision
     importState = .loading
     do {
       let image = try await loader.load(item)
       try Task.checkCancellation()
+      guard revision == importRevision else { return }
       importState = .loaded(image)
     } catch is CancellationError {
-      // A replacement task owns the state after cancellation.
+      if revision == importRevision { importState = .idle }
     } catch {
-      guard !Task.isCancelled else { return }
+      guard revision == importRevision else { return }
+      if Task.isCancelled {
+        importState = .idle
+        return
+      }
       importState = .failed(error.localizedDescription)
     }
   }
 
   internal func clearImport() {
+    importRevision += 1
     importState = .idle
   }
 

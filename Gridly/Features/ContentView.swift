@@ -39,6 +39,7 @@ internal struct ContentView: View {
           session = nil
           isDimensionFocused = false
           await model.importPhoto(selectedPhoto)
+          if case .failed = model.importState { self.selectedPhoto = nil }
         }
       }
     }

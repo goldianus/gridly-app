@@ -38,11 +38,7 @@ internal final class PaperScrollView: UIScrollView, UIScrollViewDelegate {
     showsVerticalScrollIndicator = false
     addSubview(paperView)
     let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
-    let doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap(_:)))
-    doubleTap.numberOfTapsRequired = 2
-    tap.require(toFail: doubleTap)
     addGestureRecognizer(tap)
-    addGestureRecognizer(doubleTap)
     paperView.isAccessibilityElement = true
     paperView.accessibilityIdentifier = "measurementCanvas"
     paperView.accessibilityLabel = "Reference canvas"
@@ -101,6 +97,17 @@ internal final class PaperScrollView: UIScrollView, UIScrollViewDelegate {
     centerPaper()
   }
 
+  internal func scrollViewDidEndZooming(
+    _ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat
+  ) {
+    // Redraw for precision after zooming, with a bounded backing store.
+    let longestSide = max(paperView.bounds.width, paperView.bounds.height, 1)
+    paperView.contentScaleFactor = min(
+      (window?.screen.scale ?? 2) * scale, 2400 / longestSide
+    )
+    paperView.setNeedsDisplay()
+  }
+
   private func centerPaper() {
     let horizontal = max((bounds.width - paperView.frame.width) / 2, 0)
     let vertical = max((bounds.height - paperView.frame.height) / 2, 0)
@@ -116,21 +123,6 @@ internal final class PaperScrollView: UIScrollView, UIScrollViewDelegate {
       x: location.x / paperView.bounds.width,
       y: location.y / paperView.bounds.height
     ))
-  }
-
-  @objc private func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
-    if zoomScale > minimumZoomScale {
-      setZoomScale(minimumZoomScale, animated: !UIAccessibility.isReduceMotionEnabled)
-    } else {
-      let location = gesture.location(in: paperView)
-      let zoomFactor = 3.0
-      let size = CGSize(width: bounds.width / zoomFactor, height: bounds.height / zoomFactor)
-      let rect = CGRect(
-        x: location.x - size.width / 2, y: location.y - size.height / 2,
-        width: size.width, height: size.height
-      )
-      zoom(to: rect, animated: !UIAccessibility.isReduceMotionEnabled)
-    }
   }
 }
 

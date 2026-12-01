@@ -43,6 +43,7 @@ internal struct MeasurementControlsView: View {
           hasCopied = true
         }
         .buttonStyle(.borderedProminent)
+        .controlSize(.large)
         .accessibilityIdentifier("copyMeasurement")
       } else {
         Label("Measure your reference", systemImage: "ruler")
@@ -65,7 +66,7 @@ internal struct MeasurementControlsView: View {
       .pickerStyle(.segmented)
       Text(model.instruction).font(.subheadline)
       if model.selectedPoint != nil {
-        Text("Fine adjustment · 0.1 mm per tap")
+        Text("Fine adjustment · \(Measurement.format(0.1)) mm per tap")
           .font(.caption)
           .foregroundStyle(.secondary)
         HStack(spacing: 8) {
@@ -75,13 +76,21 @@ internal struct MeasurementControlsView: View {
           nudgeButton("Move down", symbol: "arrow.down", horizontal: 0, vertical: 0.1)
         }
       } else {
-        Button("Place point \(model.selectedEndpoint.rawValue) at center") {
+        Button {
           model.placePoint(PaperPoint(x: 0.5, y: 0.5))
+        } label: {
+          Text("Place point \(model.selectedEndpoint.rawValue) at center")
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .accessibilityIdentifier("placePointAtCenter")
       }
-      Button("Clear measurement", systemImage: "arrow.counterclockwise") {
+      Button {
         model.clearMeasurement()
+      } label: {
+        Label("Clear measurement", systemImage: "arrow.counterclockwise")
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
       }
       .disabled(model.start == nil && model.end == nil)
       .accessibilityIdentifier("clearMeasurement")

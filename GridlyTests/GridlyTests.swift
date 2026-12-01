@@ -1,5 +1,7 @@
 import Foundation
 import ImageIO
+import PhotosUI
+import SwiftUI
 import Testing
 import UIKit
 import UniformTypeIdentifiers
@@ -144,5 +146,41 @@ internal struct GridlyTests {
     let decoded = try await PhotoDecoder().decode(data as Data)
     #expect(decoded.height == cgImage.width)
     #expect(decoded.width == cgImage.height)
+  }
+
+  @Test @MainActor internal func failedImportCanRetryAndCancellationLeavesIdleState() async {
+    let loader = StubPhotoLoader(result: .failure(PhotoImportError.unreadable))
+    let model = PaperSetupModel(loader: loader)
+    let item = PhotosPickerItem(itemIdentifier: "test-photo")
+    await model.importPhoto(item)
+    if case .failed = model.importState {
+      #expect(model.importedImage == nil)
+    } else {
+      Issue.record("A failed import must present a recoverable error.")
+    }
+    loader.result = .success(UIImage())
+    await model.importPhoto(item)
+    #expect(model.importedImage != nil)
+    model.clearImport()
+    loader.result = .failure(CancellationError())
+    await model.importPhoto(item)
+    if case .idle = model.importState {
+      #expect(!model.isLoading)
+    } else {
+      Issue.record("Cancellation must not leave the loading indicator active.")
+    }
+  }
+}
+
+@MainActor
+private final class StubPhotoLoader: PhotoLoading {
+  internal var result: Result<UIImage, any Error>
+
+  internal init(result: Result<UIImage, any Error>) {
+    self.result = result
+  }
+
+  internal func load(_ item: PhotosPickerItem) async throws -> UIImage {
+    try result.get()
   }
 }
