@@ -1,0 +1,12 @@
+# Xcode
+*.xcodeproj
+!*.xcodeproj/project.xcworkspace/
+!*.xcodeproj/xcshareddata/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.swiftpm/
+.build/
+
+# macOS
+.DS_Store

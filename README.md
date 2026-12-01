@@ -30,15 +30,21 @@ Gridly helps pencil artists and sketchers keep their drawings in proportion. Imp
 
 ## Getting Started
 
+The Xcode project is generated with [XcodeGen](https://github.com/yonsm/XcodeGen) from `project.yml` and is not committed to the repo.
+
 ```bash
 git clone https://github.com/goldianus/gridly-app.git
 cd gridly-app
+brew install xcodegen   # only needed once
+xcodegen
 open Gridly.xcodeproj
 ```
 
 1. Open the project in Xcode.
 2. Select an iPhone simulator or a connected device.
 3. Build and run (Cmd + R).
+
+After changing `project.yml`, re-run `xcodegen` to regenerate the project.
 
 ## Project Structure
 
