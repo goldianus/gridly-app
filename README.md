@@ -1,32 +1,34 @@
 # Gridly: Art Ratio Helper
 
-Gridly helps pencil artists and sketchers keep their drawings in proportion. Import a reference photo, overlay a measured grid, and draw one square at a time with confidence.
+Gridly helps artists transfer proportions from a reference photo to real paper. Choose your paper, crop a photo, and measure two points in millimetres.
 
-**Status:** Early development (pre-MVP)
+**Status:** Building a free MVP for validation with the art community.
+
+Product decisions and measurement semantics: [MVP specification](docs/MVP.md).
 
 ## Features
 
 ### MVP
 
-- [ ] Import a reference photo from Photos or Camera
-- [ ] Grid overlay with adjustable rows and columns
-- [ ] Customizable line color, thickness, and opacity
-- [ ] Crop reference to common paper ratios (A4, A3, custom)
-- [ ] Save or export the image with the grid included
+- [ ] Paper presets A5–A2 and custom dimensions in mm
+- [ ] Import with PhotosPicker and crop to the selected paper ratio
+- [ ] Reference opacity, rule of thirds, and 8 × 8 grid
+- [ ] Two-point measuring with paper distance in mm and labeled ratios
+- [ ] Zoom/pan for precision and copyable measurement results
 
 ### Planned
 
-- [ ] Measurement-based grid (mm / cm / inch) to match real paper size
-- [ ] Diagonal and center guides
-- [ ] Golden ratio guide
-- [ ] Zoom into a single grid cell
-- [ ] Face and body proportion guides
+- [ ] Multi-point measurements
+- [ ] Saved projects and measurement history
+- [ ] Print-ready PNG/PDF export
+- [ ] Additional proportional guides and grid styling
 
 ## Tech Stack
 
 - Swift
 - SwiftUI
-- Minimum iOS: TBD
+- Minimum iOS: 18.0; iPhone and iPad
+- Swift 6, native SwiftUI, no external dependencies
 
 ## Getting Started
 
@@ -50,22 +52,21 @@ After changing `project.yml`, re-run `xcodegen` to regenerate the project.
 
 ```
 Gridly/
-├── App/            # App entry point and configuration
-├── Features/       # Feature modules (Import, Grid, Export)
-├── Core/           # Shared models, utilities, extensions
-├── Resources/      # Assets, localization
-└── Tests/
+├── App/            # App entry point and composition
+├── Features/       # Paper setup, reference crop, measurement workspace
+├── Core/           # Pure paper/geometry/measurement models
+└── Resources/      # Asset catalog
+GridlyTests/        # Geometry and state tests
 ```
 
 Structure is a starting point and may change as the app grows.
 
 ## Roadmap
 
-1. Define MVP scope and core grid engine
-2. Build the import → grid → export flow
-3. Add measurement-based grids and guides
-4. Polish UI and prepare for TestFlight
-5. App Store release
+1. Build paper → import → crop → measure → copy
+2. Validate accuracy and usability on iPhone and iPad
+3. Test the MVP with the art community
+4. Prioritize further development from observed use
 
 ## Contributing
 
