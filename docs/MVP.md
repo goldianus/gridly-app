@@ -45,6 +45,13 @@ Do not put implementation details in user-facing screens.
 Multi-point measuring, saving projects/history, camera capture, grid styling, export/printing,
 draggable proportional guides, media comparisons, AR, paywalls, and drawing tools.
 
+## Guided portrait extension
+
+The subsequent Loomis work adds a six-step illustrated lesson and a manually adjustable
+construction overlay to every reference workspace. It follows the same paper-coordinate
+contract and keeps the original measurement flow available. See [LOOMIS.md](LOOMIS.md)
+for the additional scope, source material, controls, and reset behavior.
+
 ## Community validation
 
 Give participants a reference photo and real paper. Ask them to select paper, crop,

@@ -51,6 +51,23 @@ The guide is manually aligned; it does not detect faces or claim anatomical accu
 - Confirming a new crop resets the guide and measurements. Cancel preserves both.
 - Resetting alignment is separate from restarting the lesson, and requires confirmation.
 - Learning content is available offline. Source links open externally only when tapped.
+- The guide starts without a grid to avoid clutter; its grid setting is independent of Measure.
+- Landmark names stay in the lesson diagrams and instructions so photo labels do not cover
+  the real features the user is aligning or measuring.
+
+## Practical use
+
+Keep the skull and chin in the crop. Open Loomis mode, then adjust the cranial ball before
+advancing. Use the observation/action/checkpoint at each step and return to earlier steps
+whenever the fit needs refinement. An illustrated example is available within every step.
+On regular-size phones and iPads, the photo remains visible while the instruction panel
+scrolls. At accessibility text sizes the entire layout scrolls, returning to the top when
+the step changes so the new instructions do not start halfway down the page.
+
+The construction supports frontal, three-quarter and profile examples. Yaw/pitch/roll rotate
+a simplified 3D framework, not an anatomical head scan. Jaw shape and individual proportions
+still need observation and measurement. A hidden or cropped landmark must be estimated by
+the artist; the app does not infer it.
 
 ## Delivery
 

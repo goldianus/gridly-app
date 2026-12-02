@@ -13,6 +13,26 @@
 
 This is simulator verification, not a physical-device performance or precision benchmark.
 
+## Loomis extension verification
+
+- 18 unit tests passed (21 executions including the parameterized crop cases).
+- Geometry checks cover circularity in physical paper units, facial thirds, mirrored facing,
+  extreme angles, unclamped edge coordinates, and the hairline staying on the cranial ball.
+- State checks cover guide placement without creating measurement points, preserving progress
+  when switching modes, resetting alignment independently, and clearing the guide after a crop.
+- The illustrated lesson and imported-reference workflow passed on iPhone 16 and iPad Pro
+  11-inch (M4), iOS 18.3.1.
+- Both Loomis flows passed on iPhone SE (3rd generation), iOS 18.3.1, in Dark Mode with
+  Accessibility Large text. Step changes return to the beginning; navigation buttons stack
+  at accessibility sizes rather than breaking their labels across narrow columns.
+- Phone/tablet screenshots and sampled frames of the recorded SE flow were inspected.
+- The iPad and SE photo-library tests used Vincent van Gogh's public-domain
+  [Self-Portrait with a Straw Hat](https://www.metmuseum.org/art/collection/search/436532)
+  from The Met. This was a simulator fixture only; the app bundles original vector diagrams.
+
+The UI flow verifies guide controls and state; it does not establish that the default template
+fits a particular person. Align the guide manually and compare real landmarks with a ruler.
+
 ## Accuracy
 
 - On A4 portrait, the entire horizontal span is 210 mm and vertical span is 297 mm.
@@ -39,6 +59,8 @@ attachments in Xcode's test report.
 - Try photo picker cancel, crop cancel, invalid custom dimensions, and an unavailable image.
 - Try wide, tall, and rotated photos, zero opacity, every grid mode, and paper-edge points.
 - Use VoiceOver: point A/B center placement and 0.1 mm arrows provide an alternative to tapping.
+- Loomis: try each facing direction, adjust tilt and thirds, and compare the diagram with the
+  overlay. Check Previous/Next boundaries, reset confirmation, mode changes, and recropping.
 
 ## Release limits
 

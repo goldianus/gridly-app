@@ -15,6 +15,8 @@ Product decisions and measurement semantics: [MVP specification](docs/MVP.md).
 - [x] Reference opacity, rule of thirds, and 8 × 8 grid
 - [x] Two-point measuring with paper distance in mm and labeled ratios
 - [x] Zoom/pan for precision and copyable measurement results
+- [x] Six-step Loomis lesson with original illustrations and front/three-quarter/profile examples
+- [x] Adjustable Loomis overlay on any imported reference, with step progress and landmark checks
 
 ### Planned
 
@@ -65,6 +67,36 @@ The screen is not a life-size ruler. Results display to 0.1 mm; placement accura
 the photo and selected points. Confirming a new crop clears the measurement.
 Back returns to paper setup. Photos and measurements are not saved between sessions.
 
+## Draw a portrait with Loomis
+
+You can open **Learn the Loomis method** from the home screen before importing anything.
+The illustrated lesson works offline; its three tutorial links open externally when tapped.
+
+After choosing paper and cropping a portrait, select **Loomis** above the canvas:
+
+1. **Cranial ball:** tap the skull centre and adjust the circle size. Follow the skull beneath
+   the hair or hat, leaving room for the chin below.
+2. **Side plane:** choose a front, three-quarter, or profile view and fine-tune the turn.
+   Left/right describe the direction the face points in the photo.
+3. **Face direction:** match the head tilt and up/down angle. The horizontal construction
+   line marks the brow, not the eyes.
+4. **Facial thirds:** compare hairline–brow, brow–nose, and nose–chin; adjust each interval.
+   Equal thirds are a starting estimate, not a rule for every face.
+5. **Jaw and chin:** adjust the jaw width, then refine the contour on paper to match the person.
+6. **Check:** tap **Measure the landmarks**. Measure actual features on the photo in mm,
+   transfer them to paper with a ruler, and then add facial details and shading.
+
+Each step explains what to do on paper and what to check before continuing. **Illustrated
+example** shows the corresponding construction. Previous/Next keep the same sequence for
+every reference. Alignment stays attached to the paper while zooming or changing modes.
+
+The overlay is a manually aligned construction guide, not automatic face detection.
+Use **Measure** for objects and landscapes. Guide settings let you hide the overlay, adjust
+opacity, or reset alignment without restarting the lesson. Confirming another crop resets
+the guide to step one; canceling the crop preserves your work.
+
+See [Loomis design and sources](docs/LOOMIS.md).
+
 ## Tests
 
 ```bash
@@ -93,6 +125,8 @@ The unit suite covers paper validation, physical distances, crop bounds and aspe
 point lifecycle, import errors/cancellation, and EXIF orientation. UI tests cover importing,
 cropping, measuring a known paper span, zoom, copying, crop cancellation, and crop reset.
 The flow also checks grid/opacity updates, device rotation, and return navigation.
+Loomis tests cover lesson navigation, overlay progression, facing selection, mode switching,
+and preserving/resetting progress when a crop is canceled/confirmed.
 See [manual validation](docs/VALIDATION.md) for the device and community checklist.
 
 ## Project Structure
