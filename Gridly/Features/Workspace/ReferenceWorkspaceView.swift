@@ -65,16 +65,22 @@ internal struct ReferenceWorkspaceView: View {
           controlsPanel
         }
       } else {
-        ScrollView {
-          VStack(spacing: 0) {
-            canvas.frame(height: max(220, geometry.size.height * 0.53))
-            if model.mode == .loomis {
-              LoomisControlsView(model: model)
-              guideNavigation.padding()
-            } else {
-              MeasurementControlsView(model: model)
+        ScrollViewReader { proxy in
+          ScrollView {
+            VStack(spacing: 0) {
+              canvas
+                .frame(height: max(220, geometry.size.height * 0.53))
+                .id("workspaceTop")
+              if model.mode == .loomis {
+                LoomisControlsView(model: model)
+                guideNavigation.padding()
+              } else {
+                MeasurementControlsView(model: model)
+              }
             }
           }
+          .onChange(of: model.loomisStep) { proxy.scrollTo("workspaceTop", anchor: .top) }
+          .onChange(of: model.mode) { proxy.scrollTo("workspaceTop", anchor: .top) }
         }
       }
     }

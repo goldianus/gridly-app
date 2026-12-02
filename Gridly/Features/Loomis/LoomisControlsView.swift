@@ -135,7 +135,7 @@ internal struct LoomisControlsView: View {
         Toggle("Show Loomis overlay", isOn: $model.isGuideVisible)
         adjustmentSlider("Guide opacity", value: $model.guideOpacity, range: 0.2...1)
         adjustmentSlider("Photo opacity", value: $model.opacity, range: 0...1)
-        Picker("Grid", selection: $model.grid) {
+        Picker("Grid", selection: $model.loomisGrid) {
           ForEach(GridStyle.allCases) { grid in Text(grid.rawValue).tag(grid) }
         }
         .pickerStyle(.segmented)

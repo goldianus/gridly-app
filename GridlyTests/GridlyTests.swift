@@ -238,6 +238,25 @@ internal struct GridlyTests {
     }
   }
 
+  @Test internal func loomisHairlineStaysOnTheCranialBallWhenTurned() throws {
+    var alignment = LoomisAlignment()
+    for yaw in [-90.0, -40, 0, 40, 90] {
+      for pitch in [-40.0, 0, 40] {
+        alignment.yaw = yaw
+        alignment.pitch = pitch
+        let geometry = LoomisGeometry(alignment: alignment, paper: .a4)
+        let hairline = try #require(geometry.strokes.first { $0.step == .thirds })
+        for point in hairline.points {
+          let distance = hypot(
+            (point.x - alignment.center.x) * 210,
+            (point.y - alignment.center.y) * 297
+          )
+          #expect(distance <= 210 * alignment.radius + 0.000001)
+        }
+      }
+    }
+  }
+
   @Test @MainActor internal func loomisAlignmentDoesNotPlaceMeasurementPoints() {
     let model = WorkspaceModel(session: ReferenceSession(
       image: UIImage(), paper: .a4, adjustment: CropAdjustment()

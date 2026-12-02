@@ -14,8 +14,8 @@ internal struct LoomisLessonView: View {
       ScrollViewReader { proxy in
         ScrollView {
           VStack(alignment: .leading, spacing: 24) {
-            introduction.id("lessonTop")
-            lesson
+            lesson.id("lessonTop")
+            DisclosureGroup("About the method") { introduction.padding(.top, 8) }
             sources
           }
           .padding()
@@ -46,6 +46,13 @@ internal struct LoomisLessonView: View {
 
   @ViewBuilder private var lesson: some View {
     VStack(alignment: .leading, spacing: 20) {
+      Text("Step \(step.number) of \(LoomisStep.allCases.count)")
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("loomisProgress")
+      Text(step.title)
+        .font(.title2.weight(.semibold))
+        .accessibilityIdentifier("loomisStepTitle")
       Picker("Example view", selection: $pose) {
         ForEach(LoomisPose.allCases) { pose in Text(pose.rawValue).tag(pose) }
       }
@@ -53,7 +60,7 @@ internal struct LoomisLessonView: View {
       LoomisDiagram(step: step, pose: pose)
         .frame(maxWidth: 280)
         .frame(maxWidth: .infinity)
-      LoomisStepCard(step: step)
+      LoomisStepCard(step: step, showsHeading: false)
       LoomisStepNavigation(step: $step)
       Text("After cropping a photo, select Loomis in the workspace to follow these steps on your own reference.")
         .font(.footnote)

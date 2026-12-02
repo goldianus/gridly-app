@@ -79,10 +79,14 @@ internal struct LoomisGeometry {
       return projection.project(x: x, y: 0, z: sqrt(max(0, 1 - x * x)))
     }
     paths.append(GuideStroke(step: .axes, points: brow))
-    paths.append(GuideStroke(step: .thirds, points: Self.faceLine(
-      y: -forehead, width: sqrt(1 - forehead * forehead),
-      depth: sqrt(1 - forehead * forehead), projection: projection
-    )))
+    let hairRadius = sqrt(1 - forehead * forehead)
+    let hairline = (-24...24).map { index in
+      let x = hairRadius * Double(index) / 24
+      return projection.project(
+        x: x, y: -forehead, z: sqrt(max(0, hairRadius * hairRadius - x * x))
+      )
+    }
+    paths.append(GuideStroke(step: .thirds, points: hairline))
     paths.append(GuideStroke(step: .thirds, points: Self.faceLine(
       y: nose, width: jawWidth, depth: 0.95, projection: projection
     )))
@@ -103,7 +107,7 @@ internal struct LoomisGeometry {
     ))
     strokes = paths
     labels = [
-      GuideLabel(text: "Hairline", point: projection.project(x: 0, y: -forehead, z: 0.8)),
+      GuideLabel(text: "Hairline", point: projection.project(x: 0, y: -forehead, z: hairRadius)),
       GuideLabel(text: "Brow", point: projection.project(x: 0, y: 0, z: 1)),
       GuideLabel(text: "Nose base", point: projection.project(x: 0, y: nose, z: 0.95)),
       GuideLabel(text: "Chin", point: projection.project(x: 0, y: chin, z: 0.8)),
@@ -119,9 +123,9 @@ internal struct LoomisGeometry {
   ) -> [GuidePoint] {
     (-20...20).map { index in
       let fraction = Double(index) / 20
-      // A shallow arc follows the front plane rather than a flat screen-space ruler.
+      // These construction levels lie on the front plane and rotate with the head.
       return projection.project(
-        x: width * fraction, y: y, z: depth * sqrt(max(0, 1 - 0.4 * fraction * fraction))
+        x: width * fraction, y: y, z: depth
       )
     }
   }

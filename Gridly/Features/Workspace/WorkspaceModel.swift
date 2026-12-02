@@ -37,6 +37,7 @@ internal final class WorkspaceModel {
   internal var alignment = LoomisAlignment()
   internal var isGuideVisible = false
   internal var guideOpacity = 0.85
+  internal var loomisGrid: GridStyle = .none
   internal private(set) var hasStartedLoomis = false
 
   internal init(session: ReferenceSession) {

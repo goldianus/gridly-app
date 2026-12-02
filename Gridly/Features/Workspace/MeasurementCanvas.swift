@@ -11,7 +11,9 @@ internal struct MeasurementCanvas: UIViewRepresentable {
 
   internal func updateUIView(_ view: PaperScrollView, context: Context) {
     view.configure(
-      session: model.session, grid: model.grid, opacity: model.opacity,
+      session: model.session,
+      grid: model.mode == .loomis ? model.loomisGrid : model.grid,
+      opacity: model.opacity,
       start: model.mode == .measure ? model.start : nil,
       end: model.mode == .measure ? model.end : nil,
       revision: model.viewportRevision,
@@ -170,7 +172,8 @@ private final class PaperDrawingView: UIView {
       context.setAlpha(guideOpacity)
       LoomisRenderer.draw(
         LoomisGeometry(alignment: alignment, paper: session.paper),
-        through: guideStep, in: context, size: bounds.size, isPhoto: true
+        through: guideStep, in: context, size: bounds.size,
+        isPhoto: true, showsLabels: false
       )
       context.restoreGState()
     }
