@@ -92,6 +92,84 @@ internal final class GridlyFlowTests: XCTestCase {
     XCTAssertFalse(app.buttons["choosePhoto"].isEnabled)
   }
 
+  internal func testIllustratedLoomisLesson() {
+    let app = XCUIApplication()
+    app.launch()
+    let learn = app.buttons["learnLoomis"]
+    reveal(learn, in: app)
+    learn.tap()
+    XCTAssertTrue(app.otherElements["loomisDiagram"].waitForExistence(timeout: 5))
+    capture("loomis-lesson-01")
+    for step in 2...6 {
+      let next = app.buttons["loomisNext"]
+      reveal(next, in: app)
+      next.tap()
+      XCTAssertEqual(app.staticTexts["loomisProgress"].label, "Step \(step) of 6")
+      if step == 4 { capture("loomis-lesson-04") }
+    }
+    XCTAssertFalse(app.buttons["loomisNext"].exists)
+    capture("loomis-lesson-06")
+    app.buttons["Done"].tap()
+    XCTAssertTrue(app.buttons["learnLoomis"].exists)
+  }
+
+  internal func testLoomisReferenceWorkflow() {
+    let app = XCUIApplication()
+    app.launch()
+    reveal(app.buttons["choosePhoto"], in: app)
+    app.buttons["choosePhoto"].tap()
+    let photo = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'")).firstMatch
+    XCTAssertTrue(photo.waitForExistence(timeout: 10))
+    photo.tap()
+    XCTAssertTrue(app.buttons["confirmCrop"].waitForExistence(timeout: 15))
+    app.buttons["confirmCrop"].tap()
+    XCTAssertTrue(app.segmentedControls["workspaceMode"].waitForExistence(timeout: 10))
+    app.segmentedControls["workspaceMode"].buttons["Loomis"].tap()
+    let canvas = app.otherElements["measurementCanvas"]
+    XCTAssertTrue((canvas.value as? String)?.contains("Loomis step 1") == true)
+    canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
+    XCTAssertFalse(app.staticTexts["measurementDistance"].exists)
+    capture("loomis-reference-01")
+
+    for step in 2...6 {
+      let next = app.buttons["loomisNext"]
+      revealLoomisControl(next, in: app)
+      next.tap()
+      XCTAssertEqual(app.staticTexts["workspaceLoomisProgress"].label, "Step \(step) of 6")
+      XCTAssertTrue((canvas.value as? String)?.contains("Loomis step \(step)") == true)
+      if step == 2 {
+        app.buttons["loomisFacing"].tap()
+        app.buttons["Three-quarter right"].tap()
+      }
+      if step == 4 { capture("loomis-reference-04") }
+    }
+    capture("loomis-reference-06")
+    let measure = app.buttons["measureLoomisLandmarks"]
+    revealLoomisControl(measure, in: app)
+    measure.tap()
+    XCTAssertTrue((canvas.value as? String)?.contains("Loomis step 6") == true)
+    canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
+    canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap()
+    XCTAssertTrue(app.staticTexts["measurementDistance"].waitForExistence(timeout: 5))
+    app.segmentedControls["workspaceMode"].buttons["Loomis"].tap()
+    XCTAssertEqual(app.staticTexts["workspaceLoomisProgress"].label, "Step 6 of 6")
+    app.buttons["Crop"].tap()
+    app.buttons["Cancel"].tap()
+    XCTAssertEqual(app.staticTexts["workspaceLoomisProgress"].label, "Step 6 of 6")
+    app.buttons["Crop"].tap()
+    app.buttons["confirmCrop"].tap()
+    XCTAssertEqual(app.staticTexts["workspaceLoomisProgress"].label, "Step 1 of 6")
+    XCTAssertTrue((canvas.value as? String)?.contains("Loomis step 1") == true)
+  }
+
+  private func revealLoomisControl(_ element: XCUIElement, in app: XCUIApplication) {
+    for _ in 0..<8 {
+      if element.isHittable { return }
+      let panel = app.scrollViews["loomisControlsScroll"]
+      if panel.exists { panel.swipeUp() } else { app.swipeUp() }
+    }
+  }
+
   private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
     for _ in 0..<5 {
       if element.isHittable { return }
