@@ -7,6 +7,7 @@ internal struct ContentView: View {
   @State private var selectedPhoto: PhotosPickerItem?
   @State private var session: ReferenceSession?
   @State private var isWorkspacePresented = false
+  @State private var isLessonPresented = false
   @FocusState private var isDimensionFocused: Bool
 
   // MARK: - Body
@@ -16,6 +17,7 @@ internal struct ContentView: View {
         introduction
         paperControls
         importControls
+        drawingGuide
       }
       .navigationTitle("Gridly")
       .toolbar {
@@ -34,6 +36,7 @@ internal struct ContentView: View {
           }
         }
       }
+      .sheet(isPresented: $isLessonPresented) { LoomisLessonView() }
       .task(id: selectedPhoto) {
         if let selectedPhoto {
           session = nil
@@ -50,7 +53,7 @@ internal struct ContentView: View {
     Section {
       Label("From photo to paper", systemImage: "ruler")
         .font(.title2.weight(.semibold))
-      Text("Measure proportions in millimetres for your drawing. Start with your paper size.")
+      Text("1. Choose your paper.\n2. Import and crop a reference.\n3. Follow the drawing guide or measure landmarks in mm.")
         .foregroundStyle(.secondary)
     }
   }
@@ -78,7 +81,7 @@ internal struct ContentView: View {
           .accessibilityIdentifier("paperValidation")
       }
     } header: {
-      Text("Your paper")
+      Text("1 · Choose your paper")
     } footer: {
       Text("The photo will be cropped to this shape and will fill the entire paper.")
     }
@@ -99,8 +102,24 @@ internal struct ContentView: View {
       if case .failed(let message) = model.importState {
         Text(message).foregroundStyle(.red)
       }
+    } header: {
+      Text("2 · Choose a reference")
     } footer: {
       Text("Photos stay on your device. This prototype does not save sessions.")
+    }
+  }
+
+  @ViewBuilder private var drawingGuide: some View {
+    Section {
+      Button {
+        isLessonPresented = true
+      } label: {
+        Label("Learn the Loomis method", systemImage: "book")
+          .frame(minHeight: 44)
+      }
+      .accessibilityIdentifier("learnLoomis")
+    } footer: {
+      Text("Drawing a portrait? Preview the six illustrated steps before choosing your photo.")
     }
   }
 
