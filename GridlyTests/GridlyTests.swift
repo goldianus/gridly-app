@@ -170,6 +170,73 @@ internal struct GridlyTests {
       Issue.record("Cancellation must not leave the loading indicator active.")
     }
   }
+
+  @Test internal func loomisStepsAreOrderedAndBounded() {
+    #expect(LoomisStep.allCases.count == 6)
+    #expect(LoomisStep.sphere.previous == nil)
+    #expect(LoomisStep.check.next == nil)
+    for step in LoomisStep.allCases.dropLast() {
+      #expect(step.next?.previous == step)
+      #expect(!step.observation.isEmpty && !step.paperAction.isEmpty)
+    }
+  }
+
+  @Test internal func loomisCircleUsesPhysicalPaperDimensions() throws {
+    for paper in [PaperSize.a4, PaperSize.a4.rotated()] {
+      let alignment = LoomisAlignment()
+      let sphere = try #require(LoomisGeometry(alignment: alignment, paper: paper).strokes.first)
+      for point in sphere.points {
+        let distance = hypot(
+          (point.x - alignment.center.x) * paper.width,
+          (point.y - alignment.center.y) * paper.height
+        )
+        #expect(abs(distance - 210 * alignment.radius) < 0.000001)
+      }
+    }
+  }
+
+  @Test internal func loomisThirdsStartEqualButCanFollowTheSubject() {
+    var alignment = LoomisAlignment()
+    let initial = LoomisGeometry(alignment: alignment, paper: .a4).labels.map(\.point.y)
+    #expect(abs((initial[1] - initial[0]) - (initial[2] - initial[1])) < 0.000001)
+    #expect(abs((initial[2] - initial[1]) - (initial[3] - initial[2])) < 0.000001)
+    alignment.lowerFace = 0.9
+    let adjusted = LoomisGeometry(alignment: alignment, paper: .a4).labels.map(\.point.y)
+    #expect(adjusted[0...2] == initial[0...2])
+    #expect(adjusted[3] > initial[3])
+  }
+
+  @Test internal func loomisProjectionMirrorsFacingAndDoesNotClampAtEdges() {
+    var right = LoomisAlignment()
+    right.yaw = 40
+    var left = right
+    left.yaw = -40
+    let rightLabels = LoomisGeometry(alignment: right, paper: .a4).labels
+    let leftLabels = LoomisGeometry(alignment: left, paper: .a4).labels
+    for (rightLabel, leftLabel) in zip(rightLabels, leftLabels) {
+      #expect(abs(rightLabel.point.x + leftLabel.point.x - 1) < 0.000001)
+      #expect(abs(rightLabel.point.y - leftLabel.point.y) < 0.000001)
+    }
+    right.center = PaperPoint(x: 0, y: 0)
+    let outside = LoomisGeometry(alignment: right, paper: .a4).strokes[0].points
+    #expect(outside.contains { $0.x < 0 })
+    #expect(outside.contains { $0.y < 0 })
+  }
+
+  @Test internal func loomisGeometryIsFiniteAtExtremeAnglesAndInvalidInputs() {
+    var alignment = LoomisAlignment()
+    alignment.pitch = 40
+    alignment.roll = -90
+    alignment.radius = .nan
+    alignment.forehead = .infinity
+    for yaw in [-90.0, 0, 90] {
+      alignment.yaw = yaw
+      let geometry = LoomisGeometry(alignment: alignment, paper: .a4)
+      #expect(geometry.strokes.flatMap(\.points).allSatisfy { $0.x.isFinite && $0.y.isFinite })
+      #expect(geometry.strokes(through: .sphere).count == 1)
+      #expect(geometry.strokes(through: .check).count == geometry.strokes.count)
+    }
+  }
 }
 
 @MainActor
