@@ -12,8 +12,13 @@ internal struct MeasurementCanvas: UIViewRepresentable {
   internal func updateUIView(_ view: PaperScrollView, context: Context) {
     view.configure(
       session: model.session, grid: model.grid, opacity: model.opacity,
-      start: model.start, end: model.end, revision: model.viewportRevision,
-      onTap: { model.placePoint($0) }
+      start: model.mode == .measure ? model.start : nil,
+      end: model.mode == .measure ? model.end : nil,
+      revision: model.viewportRevision,
+      alignment: model.isGuideVisible ? model.alignment : nil,
+      guideStep: model.loomisStep, guideOpacity: model.guideOpacity,
+      isAligning: model.mode == .loomis,
+      onTap: { model.handleCanvasTap($0) }
     )
   }
 }
@@ -53,6 +58,8 @@ internal final class PaperScrollView: UIScrollView, UIScrollViewDelegate {
   internal func configure(
     session: ReferenceSession, grid: GridStyle, opacity: Double,
     start: PaperPoint?, end: PaperPoint?, revision: Int,
+    alignment: LoomisAlignment?, guideStep: LoomisStep, guideOpacity: Double,
+    isAligning: Bool,
     onTap: @escaping (PaperPoint) -> Void
   ) {
     self.onTap = onTap
@@ -62,7 +69,14 @@ internal final class PaperScrollView: UIScrollView, UIScrollViewDelegate {
     paperView.photoOpacity = opacity
     paperView.start = start
     paperView.end = end
+    paperView.alignment = alignment
+    paperView.guideStep = guideStep
+    paperView.guideOpacity = guideOpacity
     paperView.accessibilityValue = "\(session.paper.label), grid \(grid.rawValue)"
+      + (alignment != nil ? ", Loomis step \(guideStep.number)" : "")
+    paperView.accessibilityHint = isAligning
+      ? "Tap to position the skull centre. Pinch to zoom. Alignment sliders are also available."
+      : "Pinch to zoom. Use point controls to place and adjust points."
     paperView.setNeedsDisplay()
     if self.revision != revision {
       self.revision = revision
@@ -132,6 +146,9 @@ private final class PaperDrawingView: UIView {
   internal var photoOpacity = 1.0
   internal var start: PaperPoint?
   internal var end: PaperPoint?
+  internal var alignment: LoomisAlignment?
+  internal var guideStep: LoomisStep = .sphere
+  internal var guideOpacity = 0.85
 
   internal override func draw(_ rect: CGRect) {
     guard let context = UIGraphicsGetCurrentContext(),
@@ -148,6 +165,15 @@ private final class PaperDrawingView: UIView {
     ))
     context.restoreGState()
     drawGrid(in: context)
+    if let alignment {
+      context.saveGState()
+      context.setAlpha(guideOpacity)
+      LoomisRenderer.draw(
+        LoomisGeometry(alignment: alignment, paper: session.paper),
+        through: guideStep, in: context, size: bounds.size, isPhoto: true
+      )
+      context.restoreGState()
+    }
     if let start, let end {
       let path = UIBezierPath()
       path.move(to: location(of: start))

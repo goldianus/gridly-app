@@ -100,6 +100,12 @@ internal struct MeasurementControlsView: View {
   @ViewBuilder private var referenceControls: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text("Reference").font(.headline)
+      if model.hasStartedLoomis {
+        Toggle("Show Loomis overlay", isOn: $model.isGuideVisible)
+        Text("Measure the actual landmarks in the photo, not just the guide lines.")
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+      }
       Picker("Grid", selection: $model.grid) {
         ForEach(GridStyle.allCases) { grid in Text(grid.rawValue).tag(grid) }
       }

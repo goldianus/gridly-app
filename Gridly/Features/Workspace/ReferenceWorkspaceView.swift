@@ -4,6 +4,7 @@ internal struct ReferenceWorkspaceView: View {
   // MARK: - State Properties
   @State private var model: WorkspaceModel
   @State private var isCropPresented = false
+  @State private var isLessonPresented = false
 
   // MARK: - Environment
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -15,29 +16,15 @@ internal struct ReferenceWorkspaceView: View {
 
   // MARK: - Body
   internal var body: some View {
-    GeometryReader { geometry in
-      if geometry.size.width >= 760 && !dynamicTypeSize.isAccessibilitySize {
-        HStack(spacing: 0) {
-          canvas
-          Divider()
-          ScrollView {
-            MeasurementControlsView(model: model)
-          }
-          .frame(width: 340)
-        }
-      } else {
-        ScrollView {
-          VStack(spacing: 0) {
-            canvas.frame(height: max(220, geometry.size.height * 0.53))
-            MeasurementControlsView(model: model)
-          }
-        }
-      }
+    VStack(spacing: 0) {
+      modePicker
+      workspace
     }
-    .navigationTitle("Measure")
+    .navigationTitle(model.mode == .loomis ? "Loomis guide" : "Measure")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      ToolbarItem(placement: .primaryAction) {
+      ToolbarItemGroup(placement: .primaryAction) {
+        Button("Learn Loomis", systemImage: "book") { isLessonPresented = true }
         Button("Crop", systemImage: "crop") { isCropPresented = true }
       }
     }
@@ -47,9 +34,75 @@ internal struct ReferenceWorkspaceView: View {
         adjustment: model.session.adjustment
       ) { model.applyCrop($0) }
     }
+    .sheet(isPresented: $isLessonPresented) { LoomisLessonView() }
   }
 
   // MARK: - Subviews
+  @ViewBuilder private var modePicker: some View {
+    @Bindable var model = model
+    Picker("Workspace mode", selection: $model.mode) {
+      ForEach(WorkspaceModel.Mode.allCases) { mode in Text(mode.rawValue).tag(mode) }
+    }
+    .pickerStyle(.segmented)
+    .padding(.horizontal)
+    .padding(.vertical, 8)
+    .accessibilityIdentifier("workspaceMode")
+  }
+
+  @ViewBuilder private var workspace: some View {
+    GeometryReader { geometry in
+      if geometry.size.width >= 760 && !dynamicTypeSize.isAccessibilitySize {
+        HStack(spacing: 0) {
+          canvas
+          Divider()
+          controlsPanel.frame(width: 340)
+        }
+      } else if model.mode == .loomis && geometry.size.height >= 500
+        && !dynamicTypeSize.isAccessibilitySize {
+        VStack(spacing: 0) {
+          canvas.frame(height: geometry.size.height * 0.45)
+          Divider()
+          controlsPanel
+        }
+      } else {
+        ScrollView {
+          VStack(spacing: 0) {
+            canvas.frame(height: max(220, geometry.size.height * 0.53))
+            if model.mode == .loomis {
+              LoomisControlsView(model: model)
+              guideNavigation.padding()
+            } else {
+              MeasurementControlsView(model: model)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @ViewBuilder private var controlsPanel: some View {
+    if model.mode == .loomis {
+      VStack(spacing: 0) {
+        ScrollViewReader { proxy in
+          ScrollView {
+            LoomisControlsView(model: model).id("stepTop")
+          }
+          .accessibilityIdentifier("loomisControlsScroll")
+          .onChange(of: model.loomisStep) { proxy.scrollTo("stepTop", anchor: .top) }
+        }
+        Divider()
+        guideNavigation.padding(.horizontal).padding(.vertical, 8)
+      }
+    } else {
+      ScrollView { MeasurementControlsView(model: model) }
+    }
+  }
+
+  @ViewBuilder private var guideNavigation: some View {
+    @Bindable var model = model
+    LoomisStepNavigation(step: $model.loomisStep)
+  }
+
   @ViewBuilder private var canvas: some View {
     VStack(spacing: 0) {
       HStack {
@@ -67,7 +120,9 @@ internal struct ReferenceWorkspaceView: View {
       .padding(.horizontal)
       .padding(.vertical, 8)
       MeasurementCanvas(model: model)
-      Text("Pinch to zoom · Drag to pan · Tap to place")
+      Text(model.mode == .loomis
+        ? "Pinch to zoom · Tap to position the skull centre"
+        : "Pinch to zoom · Drag to pan · Tap to place")
         .font(.caption)
         .foregroundStyle(.secondary)
         .padding(8)

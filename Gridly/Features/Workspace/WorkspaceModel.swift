@@ -4,6 +4,13 @@ import Observation
 @MainActor
 @Observable
 internal final class WorkspaceModel {
+  internal enum Mode: String, CaseIterable, Identifiable {
+    case measure = "Measure"
+    case loomis = "Loomis"
+
+    internal var id: Self { self }
+  }
+
   internal enum Endpoint: String, CaseIterable, Identifiable {
     case start = "A"
     case end = "B"
@@ -18,6 +25,19 @@ internal final class WorkspaceModel {
   internal var selectedEndpoint: Endpoint = .start
   internal var grid: GridStyle = .thirds
   internal var opacity = 1.0
+  internal var mode: Mode = .measure {
+    didSet {
+      if mode == .loomis {
+        hasStartedLoomis = true
+        isGuideVisible = true
+      }
+    }
+  }
+  internal var loomisStep: LoomisStep = .sphere
+  internal var alignment = LoomisAlignment()
+  internal var isGuideVisible = false
+  internal var guideOpacity = 0.85
+  internal private(set) var hasStartedLoomis = false
 
   internal init(session: ReferenceSession) {
     self.session = session
@@ -30,6 +50,17 @@ internal final class WorkspaceModel {
 
   internal var selectedPoint: PaperPoint? {
     selectedEndpoint == .start ? start : end
+  }
+
+  internal func handleCanvasTap(_ point: PaperPoint) {
+    switch mode {
+    case .measure: placePoint(point)
+    case .loomis: alignment.center = point
+    }
+  }
+
+  internal func resetAlignment() {
+    alignment = LoomisAlignment()
   }
 
   internal var instruction: String {
@@ -71,6 +102,10 @@ internal final class WorkspaceModel {
   internal func applyCrop(_ adjustment: CropAdjustment) {
     session.adjustment = adjustment
     clearMeasurement()
+    resetAlignment()
+    loomisStep = .sphere
+    hasStartedLoomis = mode == .loomis
+    isGuideVisible = mode == .loomis
     fitToScreen()
   }
 

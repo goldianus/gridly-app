@@ -237,6 +237,33 @@ internal struct GridlyTests {
       #expect(geometry.strokes(through: .check).count == geometry.strokes.count)
     }
   }
+
+  @Test @MainActor internal func loomisAlignmentDoesNotPlaceMeasurementPoints() {
+    let model = WorkspaceModel(session: ReferenceSession(
+      image: UIImage(), paper: .a4, adjustment: CropAdjustment()
+    ))
+    model.mode = .loomis
+    model.handleCanvasTap(PaperPoint(x: 0.3, y: 0.4))
+    #expect(model.alignment.center == PaperPoint(x: 0.3, y: 0.4))
+    #expect(model.start == nil && model.end == nil)
+    #expect(model.isGuideVisible)
+    model.loomisStep = .thirds
+    model.mode = .measure
+    model.handleCanvasTap(PaperPoint(x: 0, y: 0))
+    model.handleCanvasTap(PaperPoint(x: 1, y: 0))
+    #expect(model.measurement?.distanceMillimetres == 210)
+    model.fitToScreen()
+    #expect(model.loomisStep == .thirds)
+    #expect(model.alignment.center == PaperPoint(x: 0.3, y: 0.4))
+    model.mode = .loomis
+    model.resetAlignment()
+    #expect(model.loomisStep == .thirds)
+    #expect(model.measurement?.distanceMillimetres == 210)
+    model.applyCrop(CropAdjustment(zoom: 2))
+    #expect(model.loomisStep == .sphere)
+    #expect(model.alignment == LoomisAlignment())
+    #expect(model.measurement == nil)
+  }
 }
 
 @MainActor
