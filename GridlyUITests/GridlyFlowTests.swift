@@ -137,11 +137,17 @@ internal final class GridlyFlowTests: XCTestCase {
       next.tap()
       XCTAssertEqual(app.staticTexts["workspaceLoomisProgress"].label, "Step \(step) of 6")
       XCTAssertTrue((canvas.value as? String)?.contains("Loomis step \(step)") == true)
+      XCTAssertTrue(app.staticTexts["workspaceLoomisLandmark"].exists)
+      XCTAssertTrue(app.staticTexts["workspaceLoomisCheckpoint"].exists)
       if step == 2 {
+        XCTAssertTrue(app.staticTexts["workspaceLoomisLandmark"].label.contains("Temple"))
         app.buttons["loomisFacing"].tap()
         app.buttons["Three-quarter right"].tap()
       }
-      if step == 4 { capture("loomis-reference-04") }
+      if step == 4 {
+        XCTAssertTrue(app.staticTexts["workspaceLoomisLandmark"].label.contains("base of nose"))
+        capture("loomis-reference-04")
+      }
     }
     capture("loomis-reference-06")
     let measure = app.buttons["measureLoomisLandmarks"]
