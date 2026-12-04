@@ -34,11 +34,6 @@ internal struct LoomisControlsView: View {
       Text(model.loomisStep.title)
         .font(.title2.weight(.semibold))
         .accessibilityIdentifier("workspaceLoomisTitle")
-      if model.loomisStep == .sphere {
-        Text("Manual guide for human heads. Match the skull beneath the hair; the app does not detect a face.")
-          .font(.footnote)
-          .foregroundStyle(.secondary)
-      }
     }
   }
 
@@ -48,9 +43,12 @@ internal struct LoomisControlsView: View {
         .font(.headline)
       Text(model.loomisStep.photoLandmark)
         .accessibilityIdentifier("workspaceLoomisLandmark")
-      Text(model.loomisStep.observation)
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
+      DisclosureGroup("How to spot it") {
+        Text(model.loomisStep.observation)
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .padding(.top, 4)
+      }
     }
   }
 
