@@ -24,6 +24,17 @@ internal enum LoomisStep: Int, CaseIterable, Identifiable, Sendable {
     }
   }
 
+  internal var photoLandmark: String {
+    switch self {
+    case .sphere: "Skull silhouette beneath the hair; leave the jaw outside the circle."
+    case .sidePlane: "Temple and ear side of the skull, not the cheek or outer hairstyle."
+    case .axes: "Centre of forehead to nose to chin; brow ridge, not the eye line."
+    case .thirds: "Hairline, brow ridge, base of nose and bottom of chin."
+    case .jaw: "Cheek below the ear, jaw corners and tip of chin."
+    case .check: "Two visible landmarks on the actual photo, not the guide lines."
+    }
+  }
+
   internal var observation: String {
     switch self {
     case .sphere:
@@ -72,11 +83,11 @@ internal enum LoomisStep: Int, CaseIterable, Identifiable, Sendable {
   internal var adjustmentHint: String {
     switch self {
     case .sphere: "Tap the skull centre on the photo, then adjust the circle size."
-    case .sidePlane: "Choose a facing preset, then fine-tune the turn if needed."
-    case .axes: "Adjust the head tilt and up/down angle to follow the reference."
-    case .thirds: "Adjust each facial interval; the guide is only a starting point."
-    case .jaw: "Adjust jaw width, then refine the contour on paper."
-    case .check: "Keep the guide visible while measuring real landmarks."
+    case .sidePlane: "Match the blue side-plane ellipse to the temple and ear side; choose the facing direction first."
+    case .axes: "Match the blue centre axis and brow line to the head's tilt and gaze."
+    case .thirds: "Match the blue hairline, nose-base and chin marks; compare the spaces between them."
+    case .jaw: "Match the blue jaw outline to the cheek, jaw corners and chin."
+    case .check: "Use Measure to tap two real landmarks; the guide is a comparison, not a detected face."
     }
   }
 }
