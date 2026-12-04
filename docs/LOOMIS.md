@@ -24,6 +24,10 @@ All in-app diagrams are original vector constructions, not copied article images
 ## Consistent six-step lesson
 
 Each step has an illustration, one observation task, one action on paper, and a checkpoint.
+In the reference workspace, those tasks appear in execution order: find the named feature
+on the actual photo, match the highlighted construction using manual controls, draw it
+lightly on paper, then compare the checkpoint before advancing. Earlier construction
+remains visible as context; the guide does not identify landmarks automatically.
 
 1. **Cranial ball:** find the skull mass beneath the hair; position and scale the circle.
 2. **Side plane:** choose front, three-quarter, or profile and orient the side plane.

@@ -74,6 +74,12 @@ The illustrated lesson works offline; its three tutorial links open externally w
 
 After choosing paper and cropping a portrait, select **Loomis** above the canvas:
 
+For each step, read the panel in order: **find the landmark on your photo → match the
+blue construction guide → draw lightly on your paper → check before continuing**.
+The new blue lines show the current construction; earlier lines remain as context.
+**How to spot it** expands the landmark explanation; the illustrated example is
+optional and is not fitted to your subject.
+
 1. **Cranial ball:** tap the skull centre and adjust the circle size. Follow the skull beneath
    the hair or hat, leaving room for the chin below.
 2. **Side plane:** choose a front, three-quarter, or profile view and fine-tune the turn.

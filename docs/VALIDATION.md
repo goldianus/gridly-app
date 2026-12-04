@@ -33,6 +33,19 @@ This is simulator verification, not a physical-device performance or precision b
 The UI flow verifies guide controls and state; it does not establish that the default template
 fits a particular person. Align the guide manually and compare real landmarks with a ruler.
 
+## Photo-first guidance check (4 December 2026)
+
+- Unit suite passed on iPhone 16, iOS 18.3.1. The imported-reference Loomis UI flow
+  passed on iPhone 16 and iPad Pro 11-inch (M4), iOS 18.3.1.
+- At every step the UI flow checks that the photo landmark and paper checkpoint are present;
+  it checks the side-plane and facial-thirds prompts against their intended features.
+- iPhone screenshot attachments were inspected after import and at steps 1 and 4. The
+  photo landmark and next alignment task remain visible above the fixed step navigation.
+- This automated run used the app icon as a repeatable import fixture, not a portrait.
+  It does not verify anatomical fit or actual drawing on paper. Manually test with a
+  front, three-quarter and profile portrait before treating the guide as validated
+  against real faces.
+
 ## Accuracy
 
 - On A4 portrait, the entire horizontal span is 210 mm and vertical span is 297 mm.
