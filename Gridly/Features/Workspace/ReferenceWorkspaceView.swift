@@ -127,7 +127,7 @@ internal struct ReferenceWorkspaceView: View {
       .padding(.vertical, 8)
       MeasurementCanvas(model: model)
       Text(model.mode == .loomis
-        ? "Pinch to zoom · Tap to position the skull centre"
+        ? "Blue: current construction · Tap to move the skull centre · Pinch to zoom"
         : "Pinch to zoom · Drag to pan · Tap to place")
         .font(.caption)
         .foregroundStyle(.secondary)

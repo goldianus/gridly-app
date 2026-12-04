@@ -11,6 +11,7 @@ internal struct LoomisControlsView: View {
   internal var body: some View {
     VStack(alignment: .leading, spacing: 20) {
       stepHeading
+      photoInstructions
       adjustments
       instructions
       displayControls
@@ -33,7 +34,6 @@ internal struct LoomisControlsView: View {
       Text(model.loomisStep.title)
         .font(.title2.weight(.semibold))
         .accessibilityIdentifier("workspaceLoomisTitle")
-      Text(model.loomisStep.adjustmentHint)
       if model.loomisStep == .sphere {
         Text("Manual guide for human heads. Match the skull beneath the hair; the app does not detect a face.")
           .font(.footnote)
@@ -42,8 +42,25 @@ internal struct LoomisControlsView: View {
     }
   }
 
+  @ViewBuilder private var photoInstructions: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Label("1 · Find on your photo", systemImage: "eye")
+        .font(.headline)
+      Text(model.loomisStep.photoLandmark)
+        .accessibilityIdentifier("workspaceLoomisLandmark")
+      Text(model.loomisStep.observation)
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+    }
+  }
+
   @ViewBuilder private var adjustments: some View {
     VStack(alignment: .leading, spacing: 12) {
+      Label("2 · Match the blue guide", systemImage: "scope")
+        .font(.headline)
+      Text(model.loomisStep.adjustmentHint)
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
       switch model.loomisStep {
       case .sphere:
         alignmentPosition
@@ -110,10 +127,13 @@ internal struct LoomisControlsView: View {
 
   @ViewBuilder private var instructions: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("On your paper").font(.headline)
+      Label("3 · Draw on your paper", systemImage: "pencil.tip")
+        .font(.headline)
       Text(model.loomisStep.paperAction).foregroundStyle(.secondary)
-      Label(model.loomisStep.checkpoint, systemImage: "checkmark.circle")
-        .font(.subheadline)
+      Label("4 · Before the next step", systemImage: "checkmark.circle")
+        .font(.headline)
+      Text(model.loomisStep.checkpoint)
+        .accessibilityIdentifier("workspaceLoomisCheckpoint")
       DisclosureGroup("Illustrated example") {
         VStack(alignment: .leading, spacing: 12) {
           LoomisDiagram(step: model.loomisStep, pose: examplePose)
